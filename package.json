@@ -13,6 +13,7 @@
     "index.js"
   ],
   "main": "index.js",
+  "types": "index.d.ts",
   "engines": {
     "node": ">=6"
   },
@@ -26,7 +27,7 @@
   },
   "devDependencies": {
     "gulp-format-md": "^2.0.0",
-    "mocha": "^11.7.5"
+    "mocha": "^11.3.0"
   },
   "keywords": [
     "array",
