@@ -27,6 +27,12 @@ function cloneObjectDeep(val, instanceClone) {
   if (instanceClone || isPlainObject(val)) {
     const res = (val.constructor !== undefined) ? new val.constructor() : Object.create(null);
     for (let key in val) {
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+        continue;
+      }
+      if (!Object.prototype.hasOwnProperty.call(val, key)) {
+        continue;
+      }
       res[key] = cloneDeep(val[key], instanceClone);
     }
     return res;

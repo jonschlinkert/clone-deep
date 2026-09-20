@@ -160,4 +160,39 @@ describe('cloneDeep()', function() {
     assert.notEqual(a.z, b.z, 'Root property of original object not expected to be changed');
     assert.equal(a.y.x, b.y.x);
   });
+
+  it('should not pollute Object.prototype when cloning __proto__', function() {
+    const src = {['__proto__']: {polluted: true}};
+    const result = clone(src);
+
+    assert.equal({}.polluted, undefined);
+    assert.equal(Object.prototype.polluted, undefined);
+    assert.equal(Object.prototype.hasOwnProperty('polluted'), false);
+    assert.equal(result.polluted, undefined);
+    assert.deepEqual(result, {});
+  });
+
+  it('should not pollute Object.prototype when cloning constructor', function() {
+    const src = {['constructor']: {prototype: {polluted: true}}};
+    try {
+      clone(src);
+    } catch (err) {
+      // Overridden constructor may not be constructable; pollution must still not occur.
+    }
+
+    assert.equal({}.polluted, undefined);
+    assert.equal(Object.prototype.polluted, undefined);
+    assert.equal(Object.prototype.hasOwnProperty('polluted'), false);
+  });
+
+  it('should not pollute Object.prototype when cloning prototype', function() {
+    const src = {['prototype']: {polluted: true}};
+    const result = clone(src);
+
+    assert.equal({}.polluted, undefined);
+    assert.equal(Object.prototype.polluted, undefined);
+    assert.equal(Object.prototype.hasOwnProperty('polluted'), false);
+    assert.equal(Object.prototype.hasOwnProperty.call(result, 'prototype'), false);
+    assert.deepEqual(result, {});
+  });
 });
