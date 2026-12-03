@@ -128,6 +128,27 @@ describe('cloneDeep()', function() {
     assert.equal(a.y.x, b.y.x);
   });
 
+  it('should copy typed-array backing storage when deep cloning', function() {
+    const original = { bytes: Uint8Array.of(1, 2) };
+    const result = clone(original, true);
+
+    assert.notEqual(result.bytes, original.bytes);
+    assert.notEqual(result.bytes.buffer, original.bytes.buffer);
+    assert.deepEqual(Array.from(result.bytes), [1, 2]);
+
+    result.bytes[0] = 99;
+    assert.equal(original.bytes[0], 1);
+  });
+
+  it('should copy a root typed array buffer', function() {
+    const original = Uint8Array.of(3, 4);
+    const result = clone(original);
+
+    assert.notEqual(result.buffer, original.buffer);
+    result[0] = 7;
+    assert.equal(original[0], 3);
+  });
+
   it('should deep clone instances with instanceClone self defined', function() {
     function A(x, y, z) {
       this.x = x;
